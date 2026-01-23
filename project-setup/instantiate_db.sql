@@ -1,5 +1,4 @@
 CREATE DATABASE IF NOT EXISTS retro_game_exchange;
-
 USE retro_game_exchange;
 
 CREATE TABLE IF NOT EXISTS Users (
@@ -9,13 +8,27 @@ CREATE TABLE IF NOT EXISTS Users (
     password VARCHAR(64) NOT NULL,
     address VARCHAR(32),
     PRIMARY KEY (id)
-)
+);
 
 CREATE TABLE IF NOT EXISTS Games (
-    id INT NOT NULL AUTO_INCREMENT,
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(32) NOT NULL,
     publisher VARCHAR(32) NOT NULL,
     year INT NOT NULL,
     platform VARCHAR(32) NOT NULL,
     item_condition VARCHAR(8) NOT NULL,
-    PRIMARY KEY (id)
-)
+    owner_id INT,
+    FOREIGN KEY (owner_id) REFERENCES Users(id)
+);
+
+CREATE TABLE IF NOT EXISTS UserGames (
+    user_id INT NOT NULL,
+    game_id INT NOT NULL,
+    PRIMARY KEY (user_id, game_id),
+    CONSTRAINT fk_user
+        FOREIGN KEY (user_id)
+        REFERENCES Users(id),
+    CONSTRAINT fk_game
+        FOREIGN KEY (game_id)
+        REFERENCES Games(id)
+);
