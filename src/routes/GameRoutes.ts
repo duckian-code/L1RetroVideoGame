@@ -3,7 +3,7 @@ import connection from '../dbConfig';
 import { User } from '../models/User';
 import {Game} from "../models/Game";
 import {platform} from "node:os";
-import {RowDataPacket} from "mysql2";
+import {RowDataPacket, ResultSetHeader } from "mysql2";
 
 const router = Router();
 
@@ -95,7 +95,7 @@ router.post('', (req, res) => {
 
             // query function structure being inclusive of result and result.insertId is AI assisted, but originally from tutorial
             // console.log(result);
-            const insertId = result.insertId;
+            const insertId = (result as ResultSetHeader).insertId;
 
             // returning object WITHOUT password for security reasons
             const game: Game = {
@@ -136,7 +136,7 @@ router.put('/:id', (req, res) => {
             }
 
             const user = {
-                id: result.insertId,
+                id: (result as ResultSetHeader).insertId,
                 name: req.body.name,
                 email: req.body.email,
                 address: req.body.address,

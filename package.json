@@ -1,26 +1,37 @@
 {
   "name": "l1retrovideogame",
   "version": "1.0.0",
+  "private": true,
   "description": "",
+  "keywords": [],
+  "homepage": "https://github.com/duckian-code/L1RetroVideoGame#readme",
+  "bugs": {
+    "url": "https://github.com/duckian-code/L1RetroVideoGame/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/duckian-code/L1RetroVideoGame.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts"
   },
-  "devDependencies": {
-    "@types/express": "^5.0.6",
-    "@types/node": "^25.0.9",
-    "concurrently": "^9.2.1",
-    "typescript": "^5.9.3"
-  },
-  "private": true,
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "@types/mysql": "^2.15.27",
     "express": "^5.2.1",
     "mysql2": "^3.16.1",
     "tsoa": "^7.0.0-alpha.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.1.0",
+    "concurrently": "^9.2.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
   }
 }
