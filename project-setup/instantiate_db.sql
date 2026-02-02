@@ -32,3 +32,22 @@ CREATE TABLE IF NOT EXISTS UserGames (
         FOREIGN KEY (game_id)
         REFERENCES Games(id)
 );
+
+CREATE TABLE IF NOT EXISTS GameOffers (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    game_id INT NOT NULL,
+    user_id INT NOT NULL,
+    offer INT NOT NULL,
+    status VARCHAR(16) NOT NULL,
+    FOREIGN KEY (game_id) REFERENCES Games(id),
+    FOREIGN KEY (user_id) REFERENCES Users(id)
+);
+
+
+export interface GameOffer (
+    id?: number; // ID of the transaction
+    game_id: number; // ID of the game being transferred
+    user_id: number; // ID of the user purchasing the game
+    offer: number; // Offer amount for the game
+    status: string; // status of order "ACCEPTED" "IN PROGRESS" "REJECTED"
+);

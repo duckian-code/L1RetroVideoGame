@@ -86,8 +86,8 @@ router.post('', (req, res) => {
     });
 
     // connection.beginTransaction();
-    connection.query('INSERT INTO Games (name, publisher, year, platform, item_condition, owner_id) VALUES(?,?,?,?,?, ?)',
-        [newGame.name, newGame.publisher, newGame.year, newGame.platform, newGame.item_condition], (err, result) => {
+    connection.query('INSERT INTO Games (name, publisher, year, platform, item_condition, owner_id) VALUES(?,?,?,?,?,?)',
+        [newGame.name, newGame.publisher, newGame.year, newGame.platform, newGame.item_condition, newGame.owner_id], (err, result) => {
             if (err) {
                 console.error("Error inserting data into DB. " + err.message);
                 return res.status(500).json('Internal Server Error! Invalid inputs.');

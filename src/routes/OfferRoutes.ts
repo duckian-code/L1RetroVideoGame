@@ -1,0 +1,147 @@
+import { Router } from 'express';
+import connection from '../dbConfig';
+import { RowDataPacket, ResultSetHeader } from "mysql2";
+import {GameOffer} from "../models/GameOffer";
+
+const router = Router();
+
+router.get('/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+
+    connection.query('SELECT * FROM GameOffers WHERE id = ?', [id], (err, result) => {
+        if (err) {
+            console.error(err.message);
+            return res.status(500).json('Internal Server Error');
+        }
+
+        const rows = result as RowDataPacket[];
+        if (rows.length === 0) {
+            return res.status(404).json('Offer not found!');
+        }
+
+        const offer = {
+            id: rows[0].id,
+            game_id: rows[0].game_id,
+            user_id: rows[0].user_id,
+            offer: rows[0].offer,
+            status: rows[0].status,
+            links: [
+                { rel: "self", href: `/offers/${id}` },
+                { rel: "collection", href: `/offers` }
+            ]
+        };
+
+        return res.status(200).json(offer);
+    });
+});
+
+router.post('/', async (req, res) => {
+    const newOffer: GameOffer = {
+        game_id: req.body.game_id,
+        user_id: req.body.user_id,
+        offer: req.body.offer,
+        status: req.body.status || 'IN PROGRESS'
+    };
+
+    const sql = 'INSERT INTO GameOffers (game_id, user_id, offer, status) VALUES (?, ?, ?, ?)';
+    const params = [newOffer.game_id, newOffer.user_id, newOffer.offer, newOffer.status];
+
+    connection.query(sql, params, (err, result) => {
+        if (err) {
+            console.error("Error inserting data: " + err.message);
+            return res.status(500).json('Internal Server Error! Invalid inputs.');
+        }
+
+        const insertId = (result as ResultSetHeader).insertId;
+        const offerResponse = {
+            id: insertId,
+            ...newOffer,
+            links: [
+                { rel: "self", href: `/offers/${insertId}` },
+                { rel: "collection", href: `/offers` }
+            ]
+        };
+
+        return res.status(201).json(offerResponse);
+    });
+});
+
+router.put('/:id', async (req, res) => {
+    const id = req.params.id;
+    const { game_id, user_id, offer, status } = req.body;
+
+    const sql = 'UPDATE GameOffers SET game_id = ?, user_id = ?, offer = ?, status = ? WHERE id = ?';
+    connection.query(sql, [game_id, user_id, offer, status, id], (err, result) => {
+        if (err) {
+            return res.status(400).json('Bad Request! ' + err.message);
+        }
+
+        return res.status(204).send(); // No content for successful update
+    });
+});
+
+router.patch('/:id', async (req, res) => {
+    const id = parseInt(req.params.id);
+
+    connection.query('SELECT * FROM GameOffers WHERE id = ?', [id], (err, result) => {
+        if (err || (result as RowDataPacket[]).length === 0) {
+            return res.status(404).json('Offer not found!');
+        }
+
+        const rows = result as RowDataPacket[];
+        const updatedOffer = {
+            game_id: req.body.game_id || rows[0].game_id,
+            user_id: req.body.user_id || rows[0].user_id,
+            offer: req.body.offer || rows[0].offer,
+            status: req.body.status || rows[0].status
+        };
+
+        if (rows[0].status === "REJECTED" || rows[0].status === "ACCEPTED") {
+            return res.status(409).json('Cannot edit finalised offer!');
+        }
+
+        // IF THE STATUS IS UPDATED TO ACCEPTED, JUST CHANGE OWNERSHIP
+        if (updatedOffer.status === "ACCEPTED") {
+            // update game ownership, then if it succeeds, update the status
+            connection.query('UPDATE Games SET owner_id = ? WHERE id = ?', [updatedOffer.user_id, updatedOffer.game_id], (err, result) => {
+                if (err) {
+                    return res.status(500).json('Internal Server Error! ' + err.message);
+                }
+                connection.query('UPDATE GameOffers SET status = ? WHERE id = ?', [updatedOffer.status, id], (err, result) => {
+                    return res.status(201).json({
+                        id,
+                        ...rows[0], // NO CHANGES PERMITTED DURING ACCEPTANCE, USE OLD OBJECT
+                        links: [{ rel: "self", href: `/offers/${id}` }]
+                    });
+                })
+            })
+
+        }
+
+        const sql = 'UPDATE GameOffers SET game_id = ?, user_id = ?, offer = ?, status = ? WHERE id = ?';
+        connection.query(sql, [updatedOffer.game_id, updatedOffer.user_id, updatedOffer.offer, updatedOffer.status, id], (err) => {
+            if (err) {
+                return res.status(500).json('Error updating offer.');
+            }
+
+            return res.status(200).json({
+                id,
+                ...updatedOffer, // upgraded to spread operator
+                links: [{ rel: "self", href: `/offers/${id}` }]
+            });
+        });
+    });
+});
+
+router.delete('/:id', async (req, res) => {
+    const id = parseInt(req.params.id);
+
+    connection.query('DELETE FROM GameOffers WHERE id = ?', [id], (err, result) => {
+        if (err) {
+            return res.status(500).json('Error deleting offer.');
+        }
+        return res.status(200).json({ message: `Offer ${id} deleted successfully.` });
+    });
+});
+
+export default router;

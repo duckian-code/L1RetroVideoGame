@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
-import userRoutes from '../src/routes/UserRoutes';
-import gameRoutes from '../src/routes/GameRoutes';
+import userRoutes from './routes/UserRoutes';
+import gameRoutes from './routes/GameRoutes';
 const app = express();
 const port = 3000;
 

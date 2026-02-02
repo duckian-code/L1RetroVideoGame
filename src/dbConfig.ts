@@ -10,4 +10,8 @@ const connection = mysql.createConnection({
     database: process.env.DB || "retro_game_exchange",
 })
 
+connection.on('error', (err) => {
+    console.error("MySQL Connection Error:" + err.message);
+})
+
 export default connection;
