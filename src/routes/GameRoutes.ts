@@ -44,11 +44,17 @@ router.get('/:id', (req, res) => {
 
     connection.query('SELECT * FROM Games WHERE id = ?', [id], (err, result) => {
         if (err) {
-            console.error(err.message);
+            console.error("GET SQL Query Failed With Error: " + err.message);
             return res.status(404).json('Game not found!');
         }
 
         const rows = result as RowDataPacket[];
+
+        if (rows.length === 0) {
+            console.error("ROWS of GET Request Has Length of Zero");
+            return res.status(404).json('Game not found!');
+        }
+
         const game: Game = {
             id: id,
             name: rows[0].name,
@@ -218,8 +224,15 @@ router.delete('/:id', (req, res) => {
             return res.status(404).json('Game not found!');
         }
 
+
         const rows = result as RowDataPacket[];
-        const game: Game = {
+
+        if (rows.length === 0) {
+            return res.status(404).json('Game not found!');
+        }
+
+
+            const game: Game = {
             id: id,
             name: rows[0].name,
             publisher: rows[0].publisher,

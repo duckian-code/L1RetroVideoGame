@@ -1,5 +1,6 @@
 /tmp
 /out-tsc
+log.txt
 
 /node_modules
 npm-debug.log*

@@ -1,8 +1,9 @@
-import { Router } from 'express';
+import {Router} from 'express';
 import connection from '../dbConfig';
-import { User } from '../models/User';
-import { RowDataPacket, ResultSetHeader } from "mysql2";
-import {Game} from "../models/Game"; // imports are an AI proposed solution for the callback version of mysql2
+import {User} from '../models/User';
+import {ResultSetHeader, RowDataPacket} from "mysql2";
+import {sendMessage} from "../Producer";
+import {Topic} from "../models/KafkaTypes"; // imports are an AI proposed solution for the callback version of mysql2
 
 const router = Router();
 
@@ -264,6 +265,11 @@ router.patch('/:id', async (req, res) => {
             email: req.body.email || rows[0].email,
             password: req.body.password || rows[0].password,
             address: req.body.address || rows[0].address,
+        }
+
+        // KAFKA EMAIL IF PASSWORD CHANGED
+        if (req.body.password) {
+            sendMessage(Topic.PASSWORD_CHANGED, {id: id, name: user.name, email: user.email} );
         }
 
         connection.query('UPDATE Users SET name = ?, email = ?, password = ?, address = ? WHERE id = ?',
